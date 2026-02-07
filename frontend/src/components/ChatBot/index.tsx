@@ -1,4 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react';
+import { marked } from 'marked';
 
 const API_URL = process.env.NODE_ENV === 'development'
   ? 'http://localhost:8000'
@@ -87,9 +88,11 @@ export default function ChatBot(): React.ReactElement {
 
           <div className="chatbot-messages">
             {messages.map((msg, i) => (
-              <div key={i} className={`chatbot-message ${msg.role}`}>
-                {msg.content}
-              </div>
+              <div
+                key={i}
+                className={`chatbot-message ${msg.role}`}
+                dangerouslySetInnerHTML={{ __html: marked.parse(msg.content) as string }}
+              />
             ))}
             {loading && (
               <div className="chatbot-message assistant">

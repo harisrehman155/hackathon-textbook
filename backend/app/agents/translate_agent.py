@@ -1,5 +1,10 @@
+import logging
 from agents import Agent, Runner
 from app.config import CHAT_MODEL
+
+logger = logging.getLogger("textbook.translate")
+INPUT_COST_PER_M = 0.15
+OUTPUT_COST_PER_M = 0.60
 
 
 translate_agent = Agent(
@@ -29,4 +34,14 @@ async def translate_to_urdu(chapter_content: str) -> str:
     )
 
     result = await Runner.run(translate_agent, input=prompt)
+
+    usage = result.raw_responses[-1].usage if result.raw_responses else None
+    if usage:
+        input_cost = (usage.input_tokens / 1_000_000) * INPUT_COST_PER_M
+        output_cost = (usage.output_tokens / 1_000_000) * OUTPUT_COST_PER_M
+        logger.info(
+            f"[TRANSLATE] tokens: {usage.input_tokens} in / {usage.output_tokens} out | "
+            f"cost: ${input_cost:.6f} + ${output_cost:.6f} = ${input_cost + output_cost:.6f}"
+        )
+
     return result.final_output

@@ -45,9 +45,8 @@ cp .env.example .env
 cd frontend && npm install && npm start
 
 # Backend (new terminal)
-cd backend && uv venv && source .venv/bin/activate
-uv pip install -r requirements.txt
-fastapi dev app/main.py
+cd backend && uv sync
+uv run fastapi dev app/main.py
 
 # Auth server (new terminal)
 cd auth && npm install && npm run dev

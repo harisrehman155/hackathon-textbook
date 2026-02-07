@@ -1,4 +1,5 @@
-import React, { useState } from 'react';
+import React, { useState, useMemo } from 'react';
+import { marked } from 'marked';
 import { useAuth } from '../AuthProvider';
 
 const API_URL = process.env.NODE_ENV === 'development'
@@ -101,7 +102,7 @@ export default function ChapterActions(): React.ReactElement {
           >
             {'\u2715'}
           </button>
-          <div style={{ whiteSpace: 'pre-wrap' }}>{personalizedContent}</div>
+          <div dangerouslySetInnerHTML={{ __html: marked.parse(personalizedContent) as string }} />
         </div>
       )}
 
@@ -113,7 +114,7 @@ export default function ChapterActions(): React.ReactElement {
           >
             {'\u2715'}
           </button>
-          <div style={{ whiteSpace: 'pre-wrap' }}>{translatedContent}</div>
+          <div dangerouslySetInnerHTML={{ __html: marked.parse(translatedContent) as string }} />
         </div>
       )}
     </>

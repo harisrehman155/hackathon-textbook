@@ -75,8 +75,7 @@ PayloadSchemaType.KEYWORD → "module"
 
 ```bash
 cd backend
-source .venv/bin/activate
-python scripts/ingest_book.py
+uv run python scripts/ingest_book.py
 ```
 
 ## Chunk Quality Guidelines
