@@ -36,6 +36,24 @@ Single file: `src/css/custom.css`
 - `.chapter-action-btn` for Personalize/Translate buttons
 - `.translated-content` with RTL direction + Nastaliq font
 
+### Selected Text Capture
+`ChatBot` captures page selections via a `mouseup` listener on `document`:
+```typescript
+// Stored in state on mouseup (outside chatbot panel)
+const [selectedText, setSelectedText] = useState('');
+useEffect(() => {
+  const handleMouseUp = (e: MouseEvent) => {
+    if (panelRef.current?.contains(e.target as Node)) return;
+    const text = window.getSelection()?.toString().trim() || '';
+    if (text.length > 0) setSelectedText(text.slice(0, 500));
+  };
+  document.addEventListener('mouseup', handleMouseUp);
+  return () => document.removeEventListener('mouseup', handleMouseUp);
+}, []);
+// Sent as `selected_text` in POST /api/v1/chat, cleared after send
+```
+A badge above the input shows captured text with a dismiss button.
+
 ### Chapter Content Extraction
 `ChapterActions` gets page content via:
 ```typescript
