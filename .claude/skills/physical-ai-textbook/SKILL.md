@@ -44,7 +44,7 @@ hackathon_book/
 ├── frontend/          Docusaurus 3 + React 18 + TypeScript
 │   ├── docs/          13 MDX chapters across 4 modules
 │   ├── src/theme/     Swizzled: Root.tsx, DocItem, Navbar/Content
-│   └── src/components/ ChatBot, AuthProvider, ChapterActions
+│   └── src/components/ ChatBot (→ChatKit), AuthProvider, ChapterActions
 ├── backend/           FastAPI + OpenAI Agents SDK
 │   ├── app/agents/    RAG, Personalize, Translate agents
 │   ├── app/rag/       Embeddings, Retriever, Ingest pipeline
@@ -58,7 +58,7 @@ hackathon_book/
 | Service | Port | Command |
 |---------|------|---------|
 | Frontend | 3000 | `cd frontend && npm start` |
-| Backend | 8000 | `cd backend && source .venv/bin/activate && fastapi dev app/main.py` |
+| Backend | 8000 | `cd backend && uv run fastapi dev app/main.py` |
 | Auth | 3001 | `cd auth && npm run dev` |
 
 ---
@@ -100,7 +100,7 @@ After adding chapters, update `frontend/sidebars.ts` and re-run ingestion.
 MDX files → parse frontmatter → strip JSX → chunk by H2 → embed → upsert to Qdrant
 ```
 
-Run: `cd backend && python scripts/ingest_book.py`
+Run: `cd backend && uv run python scripts/ingest_book.py`
 
 ### Search Flow
 ```
@@ -116,20 +116,24 @@ User query → embed query → Qdrant similarity search → top-5 chunks → RAG
 
 ## AI Agents (OpenAI Agents SDK)
 
-All agents use `agents.Agent` + `agents.Runner.run()` pattern:
+All agents use `agents.Agent` + `agents.Runner.run()` pattern with cost logging:
 
 ```python
 from agents import Agent, Runner, function_tool
+import logging
 
 agent = Agent(name="...", model="gpt-4o-mini", instructions="...", tools=[...])
 result = await Runner.run(agent, input=prompt)
+# Cost logging (all agents)
+usage = result.raw_responses[-1].usage
+logger.info(f"tokens: {usage.input_tokens} in / {usage.output_tokens} out | cost: ...")
 response = result.final_output
 ```
 
 ### Three Agents
 | Agent | File | Endpoint | Purpose |
 |-------|------|----------|---------|
-| RAG | `agents/rag_agent.py` | POST `/api/v1/chat` | Answer questions with textbook search |
+| RAG | `agents/rag_agent.py` | POST `/api/v1/chat` | Concise answers with textbook search |
 | Personalize | `agents/personalize_agent.py` | POST `/api/v1/personalize` | Adapt content by user level |
 | Translate | `agents/translate_agent.py` | POST `/api/v1/translate` | Translate to Urdu, preserve code/terms |
 
@@ -153,6 +157,13 @@ Frontend loads → GET /api/auth/session (Bearer token) → Return user or 401
 - `src/theme/Root.tsx` — wraps app with `AuthProvider` + `ChatBot` + `AuthModal`
 - `src/theme/Navbar/Content/index.tsx` — adds Sign In / Sign Out button
 - `src/theme/DocItem/index.tsx` — adds `ChapterActions` (Personalize + Translate buttons)
+
+---
+
+## Frontend Rendering
+- `marked` library renders markdown responses from agents into HTML
+- ChatBot and ChapterActions use `dangerouslySetInnerHTML` + `marked.parse()`
+- **ChatKit SDK** is required per hackathon rules — the chatbot must be rebuilt using it
 
 ---
 

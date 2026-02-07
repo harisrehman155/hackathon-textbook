@@ -24,6 +24,9 @@ personalize_agent = Agent(
 )
 
 result = await Runner.run(personalize_agent, input=prompt)
+# Cost logging (all agents log tokens + cost)
+usage = result.raw_responses[-1].usage
+logger.info(f"[PERSONALIZE] tokens: {usage.input_tokens} in / {usage.output_tokens} out | cost: ...")
 personalized_text = result.final_output
 ```
 
@@ -113,6 +116,7 @@ Buttons are injected at the top of every chapter via DocItem swizzle:
 - Both show loading states and render results in styled containers
 - Personalized content uses a blue-bordered container with "Personalized" badge
 - Translated content uses RTL layout with Nastaliq font family
+- Agent responses rendered as HTML via `marked.parse()` + `dangerouslySetInnerHTML`
 
 ## Quality Considerations
 

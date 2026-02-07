@@ -3,7 +3,7 @@
 ## Backend API (FastAPI — port 8000)
 
 ### POST /api/v1/chat
-Non-streaming RAG chat.
+Non-streaming RAG chat. **Note:** Chat endpoints will change when ChatKit SDK is integrated (required per hackathon rules).
 
 **Request:**
 ```json

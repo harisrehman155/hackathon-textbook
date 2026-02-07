@@ -5,13 +5,15 @@
 ### Key Dependencies
 - `@docusaurus/preset-classic` — docs, blog (disabled), theme
 - React 18 with TypeScript strict mode
-- No additional UI libraries (uses Infima CSS framework built into Docusaurus)
+- `marked` — renders markdown responses from agents into HTML
+- Infima CSS framework (built into Docusaurus)
+- **ChatKit SDK** — required per hackathon rules for chatbot (migration pending)
 
 ### Component Hierarchy
 ```
 Root.tsx (theme swizzle)
 ├── AuthProvider (context: user, signIn, signUp, signOut, showAuthModal)
-├── ChatBot (floating FAB + panel, RAG chat)
+├── ChatBot (floating FAB + panel, RAG chat) → will be replaced by ChatKit SDK
 ├── AuthModal (sign in/up form with background fields)
 └── children (Docusaurus app)
     └── DocItem (theme swizzle)
@@ -67,7 +69,7 @@ backend/
 │   └── db/                 (Reserved for future Postgres integration)
 ├── scripts/
 │   └── ingest_book.py     CLI entry point for RAG ingestion
-├── requirements.txt
+├── pyproject.toml
 └── vercel.json
 ```
 
@@ -122,6 +124,22 @@ Format: `salt:hash` (both hex-encoded).
 |-------|---------|
 | `software_background` | `beginner`, `intermediate`, `advanced` |
 | `hardware_background` | `beginner`, `intermediate`, `advanced` |
+
+### Cost Logging Pattern
+All agents and embeddings log token usage and estimated cost:
+```python
+import logging
+logger = logging.getLogger("textbook.<agent_name>")
+INPUT_COST_PER_M = 0.15   # gpt-4o-mini
+OUTPUT_COST_PER_M = 0.60
+EMBEDDING_COST_PER_M = 0.02  # text-embedding-3-small
+
+# After Runner.run():
+usage = result.raw_responses[-1].usage
+input_cost = (usage.input_tokens / 1_000_000) * INPUT_COST_PER_M
+output_cost = (usage.output_tokens / 1_000_000) * OUTPUT_COST_PER_M
+logger.info(f"[AGENT] tokens: {usage.input_tokens} in / {usage.output_tokens} out | cost: ${input_cost + output_cost:.6f}")
+```
 
 ---
 

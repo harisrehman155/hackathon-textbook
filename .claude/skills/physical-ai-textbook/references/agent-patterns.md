@@ -38,15 +38,20 @@ response = result.final_output  # string
 - Returns top-5 chunks formatted as `[Module - Chapter]\nSection: ...\nContent: ...`
 - Optional `chapter` param filters by chapter title in Qdrant
 
-**System prompt key points:**
+**System prompt key points (concise version):**
 - Always search before answering
-- Cite chapter/section in responses
-- Handle selected text by focusing on that context
-- Admit when question is outside textbook scope
+- Keep answers SHORT: 3-5 sentences for conceptual questions
+- Use bullet points, not paragraphs
+- Only include code if user asks "how to"
+- Cite chapter at end in one line, e.g. "(Week 6: Gazebo Simulation)"
+- No filler like "Great question!"
+- If outside textbook scope, say so in one sentence
 
-**Usage in route:**
+**Usage in route (with cost logging):**
 ```python
 result = await Runner.run(rag_agent, input=prompt)
+usage = result.raw_responses[-1].usage
+logger.info(f"[CHAT] tokens: {usage.input_tokens} in / {usage.output_tokens} out | cost: ...")
 return ChatResponse(response=result.final_output)
 ```
 
@@ -118,6 +123,12 @@ new_agent = Agent(
 
 async def run_new_agent(input_text: str) -> str:
     result = await Runner.run(new_agent, input=input_text)
+    # Always add cost logging
+    usage = result.raw_responses[-1].usage if result.raw_responses else None
+    if usage:
+        input_cost = (usage.input_tokens / 1_000_000) * 0.15
+        output_cost = (usage.output_tokens / 1_000_000) * 0.60
+        logger.info(f"[NEW] tokens: {usage.input_tokens} in / {usage.output_tokens} out | cost: ${input_cost + output_cost:.6f}")
     return result.final_output
 ```
 
