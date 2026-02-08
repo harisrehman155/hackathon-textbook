@@ -4,7 +4,7 @@ An AI-native interactive textbook for teaching **Physical AI & Humanoid Robotics
 
 ## Demo Video
 
-[![Watch the Demo](https://cdn.loom.com/sessions/thumbnails/44b7ab8909ba483994510cb670ae5010-with-play.gif)](https://www.loom.com/share/44b7ab8909ba483994510cb670ae5010)
+[![Watch the Demo](https://img.youtube.com/vi/X_PchHiF9sc/maxresdefault.jpg)](https://youtu.be/X_PchHiF9sc)
 
 ## Live Demo
 
