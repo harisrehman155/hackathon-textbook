@@ -4,9 +4,7 @@ An AI-native interactive textbook for teaching **Physical AI & Humanoid Robotics
 
 ## Demo Video
 
-https://github.com/user-attachments/assets/demo
-
-> **Note:** The demo video is available in the repository root: [`Physical AI & Humanoid Robotics - 8 February 2026.mp4`](./Physical%20AI%20%26%20Humanoid%20Robotics%20-%208%20February%202026.mp4)
+[![Watch the Demo](https://cdn.loom.com/sessions/thumbnails/44b7ab8909ba483994510cb670ae5010-with-play.gif)](https://www.loom.com/share/44b7ab8909ba483994510cb670ae5010)
 
 ## Live Demo
 
